@@ -1,112 +1,228 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <title>Chatbot Asistente</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Optimización Hídrica - Ariel Ulla</title>
     <style>
-        /* Estilos del chatbot */
-        .chat-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 300px;
-            height: 400px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        /* Diseño profesional, limpio y escalable */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: transparent; /* Transparente para integrarse bien en el iframe */
+            margin: 0;
+            padding: 0;
             display: flex;
             flex-direction: column;
+            height: 100vh;
         }
-        .chat-header {
-            background: #4CAF50;
-            color: white;
-            padding: 10px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .chat-messages {
+        #chat-container {
             flex: 1;
-            padding: 10px;
-            overflow-y: auto;
-        }
-        .chat-input {
             display: flex;
-            padding: 10px;
-            border-top: 1px solid #eee;
+            flex-direction: column;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-        .chat-input input {
+        #chat-header {
+            background-color: #0056b3; /* Azul profesional */
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        #chat-messages {
             flex: 1;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            margin-right: 5px;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
         .message {
-            margin: 5px 0;
-            padding: 8px;
-            border-radius: 10px;
-        }
-        .user-message {
-            background: #e9f5e9;
-            align-self: flex-end;
+            max-width: 85%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.95em;
+            line-height: 1.4;
+            word-wrap: break-word;
         }
         .bot-message {
-            background: #f0f0f0;
+            background-color: #f1f3f4;
+            color: #333;
             align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        .user-message {
+            background-color: #0056b3;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        #chat-input-area {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+            background-color: #fafafa;
+        }
+        #user-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.95em;
+        }
+        #user-input:focus {
+            border-color: #0056b3;
+        }
+        #send-btn {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            transition: background-color 0.2s;
+        }
+        #send-btn:hover {
+            background-color: #004494;
+        }
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 15px 10px 15px;
+        }
+        .chip {
+            background-color: #e3f2fd;
+            color: #0056b3;
+            border: 1px solid #0056b3;
+            border-radius: 15px;
+            padding: 6px 12px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .chip:hover {
+            background-color: #bbdefb;
         }
     </style>
 </head>
 <body>
-    <div class="chat-container">
-        <div class="chat-header">Asistente Virtual</div>
-        <div class="chat-messages" id="chat-messages"></div>
-        <div class="chat-input">
-            <input type="text" id="user-input" placeholder="Escribe tu mensaje...">
-            <button onclick="sendMessage()">Enviar</button>
+    <div id="chat-container">
+        <div id="chat-header">💧 Asistente Hídrico - Ariel Ulla</div>
+        <div id="chat-messages">
+            <div class="message bot-message">¡Hola! Soy el asistente virtual del blog. Puedo responder preguntas sobre optimización de recursos hídricos en Arica, suelos salinos, desagües y normativas chilenas de construcción. ¿En qué te puedo ayudar?</div>
+        </div>
+        <div class="suggestion-chips">
+            <div class="chip" onclick="sendSuggestion('¿Cuál es el objetivo de la optimización hídrica?')">Objetivo optimización</div>
+            <div class="chip" onclick="sendSuggestion('¿Qué fuentes de agua se usan en Arica?')">Fuentes de agua</div>
+            <div class="chip" onclick="sendSuggestion('¿Cuál es el factor de conversión de caudal?')">Factor de conversión</div>
+            <div class="chip" onclick="sendSuggestion('¿Cómo contacto al autor?')">Contacto</div>
+        </div>
+        <div id="chat-input-area">
+            <input type="text" id="user-input" placeholder="Escribe tu pregunta aquí..." onkeypress="handleKeyPress(event)">
+            <button id="send-btn" onclick="sendMessage()">➤</button>
         </div>
     </div>
 
     <script>
-        // Lógica del chatbot
-        const responses = {
-            "hola": "¡Hola! ¿En qué puedo ayudarte hoy?",
-            "¿qué haces?": "Soy un chatbot que te ayuda con información sobre calidad del agua.",
-            "gracias": "De nada! ¿Hay algo más en lo que pueda ayudarte?",
-            "adiós": "¡Hasta luego! Que tengas un buen día."
-        };
+        // BASE DE CONOCIMIENTOS (Fácil de escalar: solo agrega más bloques como este)
+        const knowledgeBase = [
+            {
+                keywords: ["objetivo", "optimizacion", "optimización", "meta", "proposito", "minimizar"],
+                response: "El objetivo principal es minimizar la diferencia de costo por m³ entre el agua destinada a la ciudad y la utilizada en agricultura, evaluando fuentes como agua de mar, salobre, sondaje y reuso."
+            },
+            {
+                keywords: ["fuentes", "agua", "mar", "salobre", "sondaje", "reuso", "disponibilidad"],
+                response: "Las fuentes consideradas en el análisis son: Agua de mar, Agua salobre, Sondaje y Reuso (este último estimado aproximadamente como el 60% del caudal de la ciudad)."
+            },
+            {
+                keywords: ["conversion", "conversión", "factor", "formula", "fórmula", "litro", "segundo", "l/s"],
+                response: "El factor de conversión es: 1 l/s = 86,4 m³/día. La fórmula para el período es: l/s × 86.4 × días = m³ totales."
+            },
+            {
+                keywords: ["contacto", "correo", "email", "autor", "ariel", "gmail"],
+                response: "Puedes contactar al autor en: ingenierociviluchile@gmail.com o visitar el enlace de referencia: https://n9.cl/arquitecto-ingeniero"
+            },
+            {
+                keywords: ["blog", "temas", "suelos", "salinos", "desague", "desagüe", "norma", "chile", "siss"],
+                response: "El blog aborda temas de ingeniería civil, comunidades de desagüe, suelos salinos, calidad de agua, y normativas chilenas de construcción, estructuras y servicios sanitarios (SISS)."
+            },
+            {
+                keywords: ["costo", "precio", "valor", "m3", "m³", "tratamiento"],
+                response: "El análisis busca equilibrar los costos de tratamiento (en miles de pesos por m³) entre las distintas fuentes para ciudad y agricultura, logrando una asignación óptima de recursos y menor diferencia de costo."
+            },
+            {
+                keywords: ["hola", "buenas", "saludos", "buenos dias", "buenas tardes"],
+                response: "¡Hola! Bienvenido al asistente del blog de Optimización de Recursos Hídricos. ¿Tienes alguna pregunta sobre Arica, suelos salinos o ingeniería civil?"
+            }
+        ];
+
+        const defaultResponse = "No estoy seguro de entender. Puedo responder sobre optimización hídrica en Arica, fuentes de agua, costos, suelos salinos o normativas de desagüe. ¿Podrías reformular tu pregunta?";
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+            messageDiv.textContent = text;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getBotResponse(userText) {
+            const lowerText = userText.toLowerCase();
+            let bestMatch = null;
+            let maxKeywordMatches = 0;
+
+            // Algoritmo simple de coincidencia de palabras clave
+            for (const item of knowledgeBase) {
+                const matches = item.keywords.filter(keyword => lowerText.includes(keyword)).length;
+                if (matches > maxKeywordMatches) {
+                    maxKeywordMatches = matches;
+                    bestMatch = item;
+                }
+            }
+
+            if (bestMatch && maxKeywordMatches > 0) {
+                return bestMatch.response;
+            }
+            return defaultResponse;
+        }
 
         function sendMessage() {
-            const input = document.getElementById('user-input');
-            const message = input.value.trim();
-            
-            if (message === '') return;
-            
-            // Mostrar mensaje del usuario
-            addMessage(message, 'user-message');
-            input.value = '';
-            
-            // Responder después de un pequeño delay
+            const inputField = document.getElementById('user-input');
+            const text = inputField.value.trim();
+            if (text === "") return;
+
+            addMessage(text, 'user');
+            inputField.value = "";
+
+            // Pequeño retraso para simular procesamiento natural
             setTimeout(() => {
-                const response = responses[message.toLowerCase()] || 
-                               "Lo siento, no entiendo esa pregunta. ¿Podrías reformularla?";
-                addMessage(response, 'bot-message');
-            }, 500);
+                const response = getBotResponse(text);
+                addMessage(response, 'bot');
+            }, 600);
         }
 
-        function addMessage(text, className) {
-            const messagesDiv = document.getElementById('chat-messages');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${className}`;
-            messageDiv.textContent = text;
-            messagesDiv.appendChild(messageDiv);
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        function sendSuggestion(text) {
+            document.getElementById('user-input').value = text;
+            sendMessage();
         }
 
-        // Permitir enviar con Enter
-        document.getElementById('user-input').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
                 sendMessage();
             }
-        });
+        }
     </script>
 </body>
 </html>
